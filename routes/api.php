@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CustomerController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -14,4 +15,6 @@ Route::controller(AuthController::class)->middleware('auth:sanctum')->group(func
     Route::get('/me', 'getAuthUser');
 
     Route::post('/logout', 'logout');
+
+    Route::apiResource("customers", CustomerController::class);
 });
