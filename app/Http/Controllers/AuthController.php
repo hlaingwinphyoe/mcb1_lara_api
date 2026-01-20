@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ChangeNameRequest;
+use App\Http\Requests\ChangePasswordRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
@@ -60,5 +62,35 @@ class AuthController extends Controller
         $user->tokens()->delete();
 
         return response()->noContent();
+    }
+
+    /**
+     * Change password.
+     */
+    public function changePassword(ChangePasswordRequest $request)
+    {
+        $user = $request->user();
+
+        if (! Hash::check($request->old_password, $user->password)) {
+            return response()->json([
+                "data" => ['message' => 'Old password is incorrect']
+            ], 401);
+        }
+
+        $user->update(['password' => Hash::make($request->new_password)]);
+
+        $user->tokens()->delete();
+
+        return response()->json([
+            "data" => ['message' => 'Password changed successfully']
+        ]);
+    }
+
+    public function changeName(ChangeNameRequest $request)
+    {
+        $user = $request->user();
+        $user->update(['name' => $request->name]);
+
+        return new UserResource($user);
     }
 }
